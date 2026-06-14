@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  icon        String    @default("🍽️")
+  order       Int       @default(0)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  price       Float
+  image       String?
+  categoryId  String
+  available   Boolean    @default(true)
+  featured    Boolean    @default(false)
+  vegan       Boolean    @default(false)
+  bestSeller  Boolean    @default(false)
+  specialty   Boolean    @default(false)
+  order       Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  category    Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  ingredients ProductIngredient[]
+  extras      ProductExtra[]
+}
+
+model Ingredient {
+  id        String   @id @default(cuid())
+  name      String
+  price     Float    @default(0)
+  group     String   @default("general")
+  available Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  products  ProductIngredient[]
+}
+
+model ProductIngredient {
+  id            String      @id @default(cuid())
+  productId     String
+  ingredientId  String
+  isDefault     Boolean     @default(false)
+  canRemove     Boolean     @default(true)
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  ingredient    Ingredient  @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, ingredientId])
+}
+
+model Extra {
+  id        String   @id @default(cuid())
+  name      String
+  price     Float
+  available Boolean  @default(true)
+  group     String   @default("general")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  products  ProductExtra[]
+}
+
+model ProductExtra {
+  id       String  @id @default(cuid())
+  productId String
+  extraId   String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  extra     Extra   @relation(fields: [extraId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, extraId])
+}
+
+model Reservation {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String
+  email       String?
+  date        String
+  time        String
+  guests      Int
+  notes       String?
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model DeliveryZone {
+  id        String   @id @default(cuid())
+  name      String
+  price     Float
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
